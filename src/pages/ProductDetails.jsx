@@ -39,13 +39,15 @@ function ProductDetails({ addToCart }) {
   };
 
   const handleRatingChange = async (event, newRating) => {
-    setUserRating(newRating);
+    setUserRating(newRating); // Update UI immediately
+
     try {
-      await axios.put(`https://mern-stack-ecommerce-app-h5wb.onrender.com/api/products/${id}/rating`, { rating: newRating });
+      const response = await axios.put(`https://mern-stack-ecommerce-app-h5wb.onrender.com/api/products/${id}/rating`, { rating: newRating });
+
       setProduct(prevProduct => ({
         ...prevProduct,
-        rating: newRating,
-        numReviews: prevProduct.numReviews + 1,
+        rating: response.data.rating, // Update rating from response
+        numReviews: response.data.numReviews,
       }));
     } catch (err) {
       console.error('Error updating rating:', err);
@@ -55,14 +57,14 @@ function ProductDetails({ addToCart }) {
   if (loading) {
     return (
       <Container sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
-        <CircularProgress />
+        <CircularProgress data-testid="loading-spinner" />
       </Container>
     );
   }
 
   if (error) {
     return (
-      <Typography variant="h4" align="center">
+      <Typography variant="h4" align="center" data-testid="error-message">
         Error loading product details.
       </Typography>
     );
@@ -105,13 +107,19 @@ function ProductDetails({ addToCart }) {
             </Box>
 
             <Box sx={{ display: 'flex', alignItems: 'center', mt: 1, mb: 2 }}>
-              <Rating value={userRating} precision={0.5} onChange={handleRatingChange} sx={{ mr: 1 }} />
+              <Rating
+                value={userRating}
+                precision={0.5}
+                onChange={handleRatingChange}
+                sx={{ mr: 1 }}
+                data-testid="rating-stars"
+              />
               <Typography variant="body2" color="textSecondary">
                 ({product.numReviews} Reviews)
               </Typography>
             </Box>
 
-            <Button variant="contained" color="primary" onClick={handleAddToCart} sx={{ mt: 2 }}>
+            <Button variant="contained" color="primary" onClick={handleAddToCart} sx={{ mt: 2 }} data-testid="add-to-cart-button">
               Add to Cart
             </Button>
           </Grid>
