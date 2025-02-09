@@ -30,7 +30,6 @@
     "http-proxy-middleware": "^3.0.0",
     "jsonwebtoken": "^9.0.2",
     "lodash": "^4.17.21",
-    "mongoose": "^8.7.2",
     "prettier": "^3.3.3",
     "react": "^18.3.1",
     "react-credit-cards-2": "^1.0.2",
@@ -71,6 +70,10 @@
   },
   "devDependencies": {
     "css-loader": "^7.1.2",
-    "style-loader": "^4.0.0"
+    "dotenv": "^16.4.7",
+    "jest": "^27.5.1",
+    "mongoose": "^8.10.0",
+    "style-loader": "^4.0.0",
+    "supertest": "^7.0.0"
   }
 }

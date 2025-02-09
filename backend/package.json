@@ -7,8 +7,9 @@
   "scripts": {
     "start": "cd seed && node productSeeds.js dev && cd .. && node index.js",
     "build": "cd seed && node productSeeds.js dev && cd .. && node index.js",
-    "test": "cd seed && node productSeeds.js dev && cd .. && node index.js",
-    "dev": "nodemon --exec 'cd seed && node productSeeds.js dev && cd .. && node index.js'"
+    "test": "cd seed && node productSeeds.js test && cd .. && node index.js",
+    "dev": "nodemon --exec 'cd seed && node productSeeds.js dev && cd .. && node index.js'",
+    "jest-test": "jest --coverage"
   },
   "keywords": [
     "backend",
