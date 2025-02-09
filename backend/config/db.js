@@ -11,7 +11,10 @@ const connectDB = async () => {
     console.log('MongoDB connected...');
   } catch (err) {
     console.error(err.message);
-    process.exit(1);
+    // Prevent Jest from exiting during tests
+    if (process.env.NODE_ENV !== 'test') {
+      process.exit(1);
+    }
   }
 };
 
