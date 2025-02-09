@@ -40,6 +40,9 @@ app.use('/api/search', require('./routes/search'));
 app.use('/api/auth', authRoutes);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
+// Export the app for testing
+module.exports = app;
+
 // Seed database on startup
 seedDB().then(() => {
   // Start Server after seeding

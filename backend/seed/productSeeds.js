@@ -222,5 +222,13 @@ if (process.argv[2] == 'dev') {
     process.exit();
   });
 }
+// Only runs when the "node productSeeds.js test" command is executed manually
+if (process.argv[2] == 'test') {
+  dotenv.config({ path: path.resolve(__dirname, '../.env') });
+  mongoose.connect(process.env.MONGO_URI_TEST, {}).then(async () => {
+    await seedDB();
+    process.exit();
+  });
+}
 
 module.exports = seedDB;
