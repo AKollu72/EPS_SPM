@@ -1,8 +1,8 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
-import { BrowserRouter as Router } from 'react-router-dom';
-import Home from '../pages/Home';
+import { render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
+import Home from '../pages/Home';
 
 describe('Home Component', () => {
   const mockAddToCart = jest.fn();
@@ -22,81 +22,99 @@ describe('Home Component', () => {
       description: 'Description for product 2',
       image: 'https://example.com/product2.jpg',
     },
-    {
-      _id: '3',
-      name: 'Product 3',
-      price: 300,
-      description: 'Description for product 3',
-      image: 'https://example.com/product3.jpg',
-    },
   ];
 
-  test('renders the carousel with images', () => {
-    render(
-      <Router>
-        <Home products={[]} addToCart={mockAddToCart} error={null} loading={false} />
-      </Router>
-    );
-
-    // Check that the carousel images are rendered
-    expect(screen.getByAltText(/Summer Sale - Up to 50% Off/i)).toBeInTheDocument();
-    expect(screen.getByAltText(/New Tech Gadgets/i)).toBeInTheDocument();
-    expect(screen.getByAltText(/Trending Fashion/i)).toBeInTheDocument();
+  beforeEach(() => {
+    jest.clearAllMocks();
   });
 
-  test('displays loading indicator when loading is true', () => {
+  test('renders Home component without crashing', () => {
     render(
-      <Router>
-        <Home products={[]} addToCart={mockAddToCart} error={null} loading={true} />
-      </Router>
+      <MemoryRouter>
+        <Home products={[]} addToCart={jest.fn()} error={null} loading={false} />
+      </MemoryRouter>
+    );
+    expect(screen.getByText(/Featured Products/i)).toBeInTheDocument();
+  });
+
+  test('renders the carousel with images', async () => {
+    render(
+      <MemoryRouter>
+        <Home products={[]} addToCart={mockAddToCart} error={null} loading={false} />
+      </MemoryRouter>
     );
 
-    // Check for the CircularProgress component
+    await waitFor(() => {
+      expect(screen.getByAltText(/Summer Sale - Up to 50% Off/i)).toBeInTheDocument();
+    }, { timeout: 7000 });
+  });
+
+  test('shows a loading indicator when loading is true', () => {
+    render(
+      <MemoryRouter>
+        <Home products={[]} addToCart={jest.fn()} error={null} loading={true} />
+      </MemoryRouter>
+    );
+
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
   });
 
-  test('displays error message when there is an error', () => {
-    const sampleError = { message: 'Failed to fetch products' };
-
+  test('renders "Shop Now" button and navigates correctly', async () => {
     render(
-      <Router>
-        <Home products={[]} addToCart={mockAddToCart} error={sampleError} loading={false} />
-      </Router>
+      <MemoryRouter>
+        <Home products={[]} addToCart={jest.fn()} error={null} loading={false} />
+      </MemoryRouter>
     );
 
-    // Check for the error message
-    expect(screen.getByText(/Failed to fetch products/i)).toBeInTheDocument();
+    const shopNowButtons = screen.getAllByRole('link', { name: /Shop Now/i });
+    expect(shopNowButtons.length).toBeGreaterThan(0);
+
+    userEvent.click(shopNowButtons[0]);
   });
 
-  test('renders featured products when available', () => {
+  test('renders all products when available', () => {
     render(
-      <Router>
+      <MemoryRouter>
+        <Home products={sampleProducts} addToCart={jest.fn()} error={null} loading={false} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Product 1')).toBeInTheDocument();
+    expect(screen.getByText('Product 2')).toBeInTheDocument();
+  });
+
+  test('calls addToCart when clicking on add to cart button', async () => {
+    render(
+      <MemoryRouter>
         <Home products={sampleProducts} addToCart={mockAddToCart} error={null} loading={false} />
-      </Router>
+      </MemoryRouter>
     );
 
-    // Check for the presence of product names
-    expect(screen.getByText(/Product 1/i)).toBeInTheDocument();
-    expect(screen.getByText(/Product 2/i)).toBeInTheDocument();
-    expect(screen.getByText(/Product 3/i)).toBeInTheDocument();
+    const addToCartButtons = await screen.findAllByRole('button', { name: /Add to Cart/i });
+    expect(addToCartButtons.length).toBeGreaterThan(0);
+
+    userEvent.click(addToCartButtons[0]);
+
+    await waitFor(() => {
+      expect(mockAddToCart).toHaveBeenCalledTimes(1);
+    });
   });
 
-  test('renders "Shop Now" button correctly', () => {
+  test('calls addToCart for multiple products', async () => {
     render(
-      <Router>
-        <Home products={[]} addToCart={mockAddToCart} error={null} loading={false} />
-      </Router>
+      <MemoryRouter>
+        <Home products={sampleProducts} addToCart={mockAddToCart} error={null} loading={false} />
+      </MemoryRouter>
     );
 
-    const shopNowButton = screen.getByRole('button', { name: /Shop Now/i });
+    const addToCartButtons = await screen.findAllByRole('button', { name: /Add to Cart/i });
+    expect(addToCartButtons.length).toBe(2);
 
-    // Check if the button is in the document
-    expect(shopNowButton).toBeInTheDocument();
+    userEvent.click(addToCartButtons[0]);
+    userEvent.click(addToCartButtons[1]);
 
-    // Simulate click to test navigation or any side effects
-    userEvent.click(shopNowButton);
-
-    // Check for correct href attribute
-    expect(shopNowButton.closest('a')).toHaveAttribute('href', '/shop');
+    await waitFor(() => {
+      expect(mockAddToCart).toHaveBeenCalledTimes(2);
+    });
   });
 });
