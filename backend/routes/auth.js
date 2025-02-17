@@ -110,6 +110,13 @@ router.post(
       user.password = await bcrypt.hash(password, salt);
 
       await user.save();
+      console.log('Saved user:', user);
+      console.log('Registration route hit');
+      console.log('User data received:', req.body);
+      console.log('Attempting to save user...');
+      console.log('Saved user:', user);
+
+
 
       const payload = {
         user: {
