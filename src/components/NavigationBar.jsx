@@ -3,6 +3,7 @@ import { AppBar, Toolbar, Typography, Button, IconButton, Menu, MenuItem, Badge,
 import MenuIcon from '@mui/icons-material/Menu';
 import SearchIcon from '@mui/icons-material/Search';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import { AccountCircleOutlined } from '@mui/icons-material';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import SearchResults from './SearchResults';
@@ -214,11 +215,12 @@ function NavigationBar({ cartItemCount }) {
                 <Button color="inherit" component={Link} to="/login" sx={{ fontSize: '1rem', marginLeft: '0.5rem', marginRight: '0.5rem' }}>
                   Login
                 </Button>
+                <Button color="inherit" component={Link} to="/register" sx={{ fontSize: '1rem', marginLeft: '0.5rem' }}>
+                  Register
+                </Button>
               </>
             )}
-            <Button color="inherit" component={Link} to="/register" sx={{ fontSize: '1rem', marginLeft: '0.5rem' }}>
-              Register
-            </Button>
+
 
             {/* Cart Icon */}
             <IconButton color="inherit" component={Link} to="/cart" sx={{ marginLeft: '0.5rem' }}>
@@ -226,6 +228,14 @@ function NavigationBar({ cartItemCount }) {
                 <ShoppingCartIcon />
               </Badge>
             </IconButton>
+            {/* User Profile Icon */}
+            {isLoggedIn && (
+            <IconButton color="inherit" component={Link} sx={{ marginLeft: '0.5rem' }}>
+              <Badge color="secondary">
+                <AccountCircleOutlined/>
+              </Badge>
+            </IconButton>
+            )}
           </>
         )}
       </Toolbar>
