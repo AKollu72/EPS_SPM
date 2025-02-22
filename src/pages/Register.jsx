@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Box, Container, TextField, Typography, Button, CircularProgress, Paper, IconButton, InputAdornment } from '@mui/material';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 
 function Register() {
   const [name, setName] = useState('');
@@ -12,6 +13,7 @@ function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const navigate = useNavigate();
 
   const handleRegister = async e => {
     e.preventDefault();
@@ -27,8 +29,10 @@ function Register() {
     try {
       const response = await axios.post('https://mern-stack-ecommerce-app-h5wb.onrender.com/api/auth/register', { name, email, password });
       const token = response.data.token;
-      localStorage.setItem('token', token);
-      window.location.href = '/';
+      localStorage.setItem('MERNEcommerceToken', token);
+      if (response.status === 200) { // Ensure registration is successful
+        navigate('/login'); // Redirect user to login page
+      }
     } catch (err) {
       if (err.response?.data?.errors) {
         // Format the error messages for display
