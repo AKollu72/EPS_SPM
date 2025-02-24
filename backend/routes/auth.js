@@ -320,4 +320,23 @@ router.post(
   }
 );
 
+const authMiddleware = require('../middleware/auth'); // Import middleware for authentication
+
+// GET /profile - Fetch logged-in user details
+router.get('/profile', authMiddleware, async (req, res) => {
+  try {
+    // Find the user by ID (stored in token)
+    const user = await User.findById(req.user.id).select("-password");
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    // Send user details (excluding password)
+    res.json({ name: user.name, email: user.email });
+  } catch (error) {
+    console.error("Error fetching user profile:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+
 module.exports = router;
