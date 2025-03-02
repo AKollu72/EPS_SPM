@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import CheckoutForm from '../components/CheckoutForm';
 import { Typography, CircularProgress } from '@mui/material';
 
-function Checkout({ cartItems }) {
+function Checkout({ cartItems, setCart }) {
   const navigate = useNavigate();
   const [orderCreated, setOrderCreated] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -27,11 +27,14 @@ function Checkout({ cartItems }) {
       // });
 
       // Simulating success
+     
       setTimeout(() => {
         setLoading(false);
         setOrderCreated(true);
+        console.log('Clearing cart...'); // Debugging log
+        setCart([]); // Clear the cart
         navigate('/order-success');
-      }, 1);
+      }, 1000);
 
       // Example of handling real response:
       // if (response.status === 201) {
