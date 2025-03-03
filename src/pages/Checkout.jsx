@@ -30,6 +30,8 @@ function Checkout({ cartItems }) {
       setTimeout(() => {
         setLoading(false);
         setOrderCreated(true);
+        console.log('Clearing cart...'); // Debugging log ,modified comment
+        setCart([]); // Clear the cart
         navigate('/order-success');
       }, 1);
 
