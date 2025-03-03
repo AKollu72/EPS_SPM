@@ -63,7 +63,7 @@ function NavigationBar({ cartItemCount }) {
   const handleLogout = () => {
     localStorage.removeItem('MERNEcommerceToken');
     setIsLoggedIn(false);
-    navigate('/');
+    navigate('/login');
   };
 
   return (
