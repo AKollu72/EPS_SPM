@@ -52,11 +52,6 @@ function App() {
     fetchProducts();
   }, []);
 
-  // Debugging: Log the cart state whenever it changes
-  React.useEffect(() => {
-    console.log('Cart updated:', cart);
-  }, [cart]);
-
   const addToCart = product => {
     setCart([...cart, product]);
   };
@@ -74,8 +69,7 @@ function App() {
 
             <Route path="/cart" element={<Cart cart={cart} setCart={setCart} />} />
 
-            {/* Pass setCart to Checkout component */}
-            <Route path="/checkout" element={<Checkout cartItems={cart} setCart={setCart} />} />
+            <Route path="/checkout" element={<Checkout />} />
 
             <Route path="/order-success" element={<OrderSuccess />} />
 
