@@ -8,6 +8,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import SearchResults from './SearchResults';
 import { debounce } from 'lodash';
+import ProfileDrawer from './ProfileDrawer';
 
 function NavigationBar({ cartItemCount }) {
   const [anchorEl, setAnchorEl] = React.useState(null);
@@ -53,7 +54,7 @@ function NavigationBar({ cartItemCount }) {
 
   const handleUserIconClick = () => {
     setDrawerOpen(true);
-    fetchUserProfile(); // Fetch user details when the drawer opens
+    // fetchUserProfile(); // Fetch user details when the drawer opens
   };
 
   const handleCloseDrawer = () => {
@@ -153,21 +154,7 @@ function NavigationBar({ cartItemCount }) {
           </>
         )}
       </Toolbar>
-
-      {/* Profile Drawer (Opens when clicking user icon) */}
-      <Drawer anchor="right" open={drawerOpen} onClose={handleCloseDrawer}>
-        <Box sx={{ width: 300, p: 2 }}>
-          <IconButton onClick={handleCloseDrawer} sx={{ mb: 2 }}>
-            <Close />
-          </IconButton>
-          {loadingUser ? <CircularProgress /> : userDetails ? (
-            <Box>
-              <Typography variant="h6">{userDetails.name}</Typography>
-              <Typography variant="body1">{userDetails.email}</Typography>
-            </Box>
-          ) : <Typography color="error">Failed to load user details.</Typography>}
-        </Box>
-      </Drawer>
+      <ProfileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
     </AppBar>
   );
 }
