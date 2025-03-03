@@ -4,8 +4,12 @@ const jwt = require('jsonwebtoken');
 const { check, validationResult } = require('express-validator');
 const User = require('../models/user');
 const router = express.Router();
+const dotenv = require('dotenv');
 
-const JWT_SECRET = process.env.JWT_SECRET;
+// Load environment variables
+dotenv.config();
+
+const JWT_SECRET = process.env.JWT_SECRET; // Ensure JWT_SECRET is in .env file
 
 /**
  * @swagger
@@ -65,7 +69,7 @@ const JWT_SECRET = process.env.JWT_SECRET;
  *               password: password123
  *     responses:
  *       200:
- *         description: User registered and JWT token returned (expires in 24 hours)
+ *         description: User registered and JWT token returned (expires in 48 hours)
  *         content:
  *           application/json:
  *             schema:
@@ -111,12 +115,6 @@ router.post(
 
       await user.save();
       console.log('Saved user:', user);
-      console.log('Registration route hit');
-      console.log('User data received:', req.body);
-      console.log('Attempting to save user...');
-      console.log('Saved user:', user);
-
-
 
       const payload = {
         user: {
@@ -159,7 +157,7 @@ router.post(
  *               password: password123
  *     responses:
  *       200:
- *         description: User authenticated and JWT token returned (expires in 24 hours)
+ *         description: User authenticated and JWT token returned (expires in 48 hours)
  *         content:
  *           application/json:
  *             schema:
@@ -319,24 +317,5 @@ router.post(
     }
   }
 );
-
-const authMiddleware = require('../middleware/auth'); // Import middleware for authentication
-
-// GET /profile - Fetch logged-in user details
-router.get('/profile', authMiddleware, async (req, res) => {
-  try {
-    // Find the user by ID (stored in token)
-    const user = await User.findById(req.user.id).select("-password");
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-    // Send user details (excluding password)
-    res.json({ name: user.name, email: user.email });
-  } catch (error) {
-    console.error("Error fetching user profile:", error);
-    res.status(500).json({ message: "Server error" });
-  }
-});
-
 
 module.exports = router;
