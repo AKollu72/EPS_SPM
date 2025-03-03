@@ -33,7 +33,9 @@ function Checkout({ cartItems }) {
         console.log('Clearing cart...'); // Debugging log ,modified comment
         setCart([]); // Clear the cart
         navigate('/order-success');
-      }, 1);
+      }, 1000);
+      // Small update: No functional changes, just a comment.
+
 
       // Example of handling real response:
       // if (response.status === 201) {
