@@ -3,15 +3,15 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { BrowserRouter as Router } from 'react-router-dom';
 import Cart from '../pages/Cart';
 
-describe('Cart Component', () => {
-  const mockNavigate = jest.fn();
-  const mockSetCart = jest.fn();
+// Mock the useNavigate hook from react-router-dom
+const mockNavigate = jest.fn();
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useNavigate: () => mockNavigate,
+}));
 
-  // Mock the useNavigate hook from react-router-dom
-  jest.mock('react-router-dom', () => ({
-    ...jest.requireActual('react-router-dom'),
-    useNavigate: () => mockNavigate,
-  }));
+describe('Cart Component', () => {
+  const mockSetCart = jest.fn();
 
   const sampleCart = [
     { id: '1', name: 'Product 1', price: 20, image: 'https://example.com/product1.jpg' },

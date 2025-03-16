@@ -1,36 +1,43 @@
+import React from 'react';
 import { render, screen } from '@testing-library/react';
 import Footer from '../components/Footer';
-import '@testing-library/jest-dom';
 
 describe('Footer Component', () => {
-  it('renders the footer correctly', () => {
+  test('renders About Us section with correct text', () => {
     render(<Footer />);
-
-    // Check if the About Us section is rendered
-    expect(screen.getByText(/About Us/i)).toBeInTheDocument();
-    expect(screen.getByText(/Explore our platform/i)).toBeInTheDocument();
-
-    // Check if the Contact Us section is rendered
-    expect(screen.getByText(/Contact Us/i)).toBeInTheDocument();
-    expect(screen.getByText(/Project Maintainer:/i)).toBeInTheDocument();
-    expect(screen.getByText(/John Doe/i)).toBeInTheDocument();
-    expect(screen.getByText(/Email:/i)).toBeInTheDocument();
-    expect(screen.getByText(/abc@gmail.com/i)).toBeInTheDocument();
-    expect(screen.getByText(/Phone:/i)).toBeInTheDocument();
-    expect(screen.getByText(/Address:/i)).toBeInTheDocument();
-
-    // Check if the footer has the correct copyright text
-    expect(screen.getByText(/©/i)).toBeInTheDocument();
+    const aboutText = screen.getByText(/Explore our platform for the best deals/i);
+    expect(aboutText).toBeInTheDocument();
   });
 
-  it('renders correct links', () => {
+  test('renders Contact Us section with correct text', () => {
     render(<Footer />);
-
-    // Check if the links are rendered with correct hrefs
-    const githubLink = screen.getByRole('link', { name: /John Doe/i });
-    expect(githubLink).toHaveAttribute('href', 'https://github.com/hoangsonww');
-
+    const contactText = screen.getByText(/Contact Us/i);
+    expect(contactText).toBeInTheDocument();
+    const projectMaintainer = screen.getByText(/John Doe/i);
+    expect(projectMaintainer).toBeInTheDocument();
     const emailLink = screen.getByRole('link', { name: /abc@gmail.com/i });
     expect(emailLink).toHaveAttribute('href', 'mailto:abc@gmail.com');
+    const phoneNumber = screen.getByText(/\+1 \(123\) 456-7890/i);
+    expect(phoneNumber).toBeInTheDocument();
+    const address = screen.getByText(/123 Product St, Suite 500, Fort Wayne, IN 46815/i);
+    expect(address).toBeInTheDocument();
+  });
+
+  test('renders the correct year in the footer', () => {
+    render(<Footer />);
+    const currentYear = new Date().getFullYear();
+    const copyrightText = screen.getByText(`© ${currentYear} Electronic Product Store. All rights reserved.`);
+    expect(copyrightText).toBeInTheDocument();
+  });
+
+  test('renders the GitHub link with correct URL', () => {
+    render(<Footer />);
+    const githubLink = screen.getByRole('link', { name: /John Doe/i });
+    expect(githubLink).toHaveAttribute('href', 'https://github.com/hoangsonww');
+  });
+
+  test('matches snapshot', () => {
+    const { asFragment } = render(<Footer />);
+    expect(asFragment()).toMatchSnapshot();
   });
 });
