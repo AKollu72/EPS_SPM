@@ -1,78 +1,90 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { BrowserRouter as Router } from 'react-router-dom';
-import Checkout from '../pages/Checkout';
-import axios from 'axios';
+import CheckoutForm from '../components/CheckoutForm';
 
-// Mock useNavigate hook
-jest.mock('react-router-dom', () => ({
-  ...jest.requireActual('react-router-dom'),
-  useNavigate: () => jest.fn(),
-}));
+const mockOnSubmit = jest.fn(() => Promise.resolve());
 
-// Mock axios for API calls
-jest.mock('axios');
-
-describe('Checkout Component', () => {
-  const mockNavigate = jest.fn();
-
+describe('CheckoutForm Component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  test('renders CheckoutForm when order is not created', () => {
-    render(
-      <Router>
-        <Checkout cartItems={[]} />
-      </Router>
-    );
-
-    expect(screen.getByText(/Proceed to Checkout/i)).toBeInTheDocument();
+  it('renders correctly and matches snapshot', () => {
+    const { asFragment } = render(<CheckoutForm onSubmit={mockOnSubmit} />);
+    expect(asFragment()).toMatchSnapshot();
   });
 
-  test('shows loading indicator when submitting the form', async () => {
-    render(
-      <Router>
-        <Checkout cartItems={[]} />
-      </Router>
-    );
+  it('renders all required fields', () => {
+    render(<CheckoutForm onSubmit={mockOnSubmit} />);
 
-    const submitButton = screen.getByText(/Proceed to Checkout/i);
-    fireEvent.click(submitButton);
+    // Assert that all the required fields are in the document
+    expect(screen.getByLabelText(/Full Name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Email Address/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Shipping Address/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Card Number/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Name on Card/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Expiry Date/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/CVC/i)).toBeInTheDocument();
+  });
 
+  it('updates input values correctly', () => {
+    render(<CheckoutForm onSubmit={mockOnSubmit} />);
+
+    // Simulate input change events and check if values update correctly
+    fireEvent.change(screen.getByLabelText(/Full Name/i), { target: { value: 'John Doe' } });
+    expect(screen.getByLabelText(/Full Name/i).value).toBe('John Doe');
+
+    fireEvent.change(screen.getByLabelText(/Email Address/i), { target: { value: 'john@example.com' } });
+    expect(screen.getByLabelText(/Email Address/i).value).toBe('john@example.com');
+
+    fireEvent.change(screen.getByLabelText(/Card Number/i), { target: { value: '4242424242424242' } });
+    expect(screen.getByLabelText(/Card Number/i).value).toBe('4242424242424242');
+
+    fireEvent.change(screen.getByLabelText(/CVC/i), { target: { value: '123' } });
+    expect(screen.getByLabelText(/CVC/i).value).toBe('123');
+  });
+
+  it('handles successful form submission', async () => {
+    render(<CheckoutForm onSubmit={mockOnSubmit} />);
+
+    // Simulate user inputs
+    fireEvent.change(screen.getByLabelText(/Full Name/i), { target: { value: 'John Doe' } });
+    fireEvent.change(screen.getByLabelText(/Email Address/i), { target: { value: 'john@example.com' } });
+    fireEvent.change(screen.getByLabelText(/Shipping Address/i), { target: { value: '123 Street' } });
+    fireEvent.change(screen.getByLabelText(/Card Number/i), { target: { value: '4242424242424242' } });
+    fireEvent.change(screen.getByLabelText(/Name on Card/i), { target: { value: 'John Doe' } });
+    fireEvent.change(screen.getByLabelText(/Expiry Date/i), { target: { value: '12/25' } });
+    fireEvent.change(screen.getByLabelText(/CVC/i), { target: { value: '123' } });
+
+    // Submit the form
+    fireEvent.click(screen.getByRole('button', { name: /Place Order/i }));
+
+    // Wait for the mock submission to be called
+    await waitFor(() => expect(mockOnSubmit).toHaveBeenCalledTimes(1));
+  });
+
+  it('displays loading spinner during submission', async () => {
+    render(<CheckoutForm onSubmit={mockOnSubmit} />);
+
+    // Trigger the form submission
+    fireEvent.click(screen.getByRole('button', { name: /Place Order/i }));
+
+    // Check if loading spinner appears
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
+
+    // Wait for submission to be completed
+    await waitFor(() => expect(mockOnSubmit).toHaveBeenCalled());
   });
 
-  test('displays error message when order creation fails', async () => {
-    axios.post.mockRejectedValue(new Error('An error occurred'));
+  it('handles API failure and shows error message', async () => {
+    // Simulate API failure scenario
+    const mockOnSubmitError = jest.fn(() => Promise.reject({ response: { data: { error: 'Submission failed' } } }));
+    render(<CheckoutForm onSubmit={mockOnSubmitError} />);
 
-    render(
-      <Router>
-        <Checkout cartItems={[]} />
-      </Router>
-    );
+    // Trigger the form submission
+    fireEvent.click(screen.getByRole('button', { name: /Place Order/i }));
 
-    const submitButton = screen.getByText(/Proceed to Checkout/i);
-    fireEvent.click(submitButton);
-
-    await waitFor(() => {
-      expect(screen.getByText('An error occurred')).toBeInTheDocument();
-    });
-  });
-
-  test('redirects to order success page on successful order creation', async () => {
-    axios.post.mockResolvedValue({ status: 201 });
-    render(
-      <Router>
-        <Checkout cartItems={[]} />
-      </Router>
-    );
-
-    const submitButton = screen.getByText(/Proceed to Checkout/i);
-    fireEvent.click(submitButton);
-
-    await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith('/order-success');
-    });
+    // Wait for error message to be displayed
+    await waitFor(() => expect(screen.getByText(/Submission failed/i)).toBeInTheDocument());
   });
 });
