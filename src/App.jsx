@@ -34,16 +34,20 @@ function App() {
   const [products, setProducts] = React.useState([]);
   const [cart, setCart] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState(null);
 
   React.useEffect(() => {
     const fetchProducts = async () => {
       try {
-        // Be sure to replace the endpoint if your API (backend server) is running on a different port or domain
         const response = await fetch('https://mern-stack-ecommerce-app-h5wb.onrender.com/api/products');
+        if (!response.ok) {
+          throw new Error('Failed to fetch products');
+        }
         const data = await response.json();
         setProducts(data);
       } catch (error) {
         console.error('Error fetching products:', error);
+        setError(error);
       } finally {
         setLoading(false);
       }
@@ -52,28 +56,53 @@ function App() {
     fetchProducts();
   }, []);
 
+  // ✅ Add Product to Cart or Increase Quantity
   const addToCart = product => {
-    setCart([...cart, product]);
+    setCart(prevCart => {
+      const existingItem = prevCart.find(item => item._id === product._id);
+      if (existingItem) {
+        return prevCart.map(item =>
+          item._id === product._id ? { ...item, quantity: item.quantity + 1 } : item
+        );
+      } else {
+        return [...prevCart, { ...product, quantity: 1 }];
+      }
+    });
+  };
+
+  // ✅ Update Cart Quantity or Remove Product
+  const updateCart = (productId, newQuantity) => {
+    setCart(prevCart =>
+      newQuantity > 0
+        ? prevCart.map(item => (item._id === productId ? { ...item, quantity: newQuantity } : item))
+        : prevCart.filter(item => item._id !== productId) // Remove item if quantity is 0
+    );
+  };
+
+  // ✅ Function to Clear Cart After Placing an Order
+  const clearCart = () => {
+    setCart([]); // Reset cart to empty
   };
 
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <BrowserRouter>
-        <NavigationBar cartItemCount={cart.length} />
+        <NavigationBar cartItemCount={cart.reduce((sum, item) => sum + item.quantity, 0)} />
         <Container>
           <Routes>
-            <Route path="/" element={<Home products={products} loading={loading} addToCart={addToCart} />} />
+            <Route path="/" element={<Home products={products} cart={cart} addToCart={addToCart} updateCart={updateCart} error={error} loading={loading} />} />
 
-            <Route path="/shop" element={<Shop products={products} addToCart={addToCart} loading={loading} />} />
+            <Route path="/shop" element={<Shop products={products} cart={cart} addToCart={addToCart} updateCart={updateCart} loading={loading} />} />
 
-            <Route path="/cart" element={<Cart cart={cart} setCart={setCart} />} />
+            <Route path="/cart" element={<Cart cart={cart} setCart={setCart} updateCart={updateCart} />} />
 
             <Route path="/checkout" element={<Checkout />} />
 
-            <Route path="/order-success" element={<OrderSuccess />} />
+            {/* ✅ Pass clearCart function to OrderSuccess page */}
+            <Route path="/order-success" element={<OrderSuccess clearCart={clearCart} />} />
 
-            <Route path="/product/:id" element={<ProductDetails addToCart={addToCart} />} />
+            <Route path="/product/:id" element={<ProductDetails addToCart={addToCart} updateCart={updateCart} cart={cart} />} />
 
             <Route path="/login" element={<Login />} />
 
