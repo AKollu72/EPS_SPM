@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Drawer, IconButton, Typography, Box, Avatar, CircularProgress } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import { jwtDecode } from "jwt-decode"; // ✅ Correct import
 
 const ProfileDrawer = ({ open, onClose }) => {
   const [profile, setProfile] = useState(null);
@@ -9,34 +10,26 @@ const ProfileDrawer = ({ open, onClose }) => {
 
   useEffect(() => {
     if (!open) return; // Fetch only when drawer opens
-  
-    const fetchProfile = async () => {
+
+    const fetchProfileFromToken = () => {
       try {
-        const response = await fetch("https://mern-stack-ecommerce-app-h5wb.onrender.com/api/user/profile", {
-          method: "GET",
-          headers: {
-            Authorization: "Bearer " + localStorage.getItem("MERNEcommerceToken"),
-            "Content-Type": "application/json",
-          },
-        });
-  
-        const text = await response.text(); // Read raw response
-  
-        if (!response.ok) {
-          throw new Error(`Failed to fetch user details: ${text}`);
+        const token = localStorage.getItem("MERNEcommerceToken");
+
+        if (!token) {
+          throw new Error("User is not logged in");
         }
-  
-        const data = JSON.parse(text); // Parse manually
-        setProfile(data);
+
+        const decoded = jwtDecode(token); // ✅ Use named export `jwtDecode`
+        setProfile(decoded.user); // Extract user details from token
       } catch (err) {
         setError(err.message);
       } finally {
         setLoading(false);
       }
     };
-  
-    fetchProfile();
-  }, [open]);  
+
+    fetchProfileFromToken();
+  }, [open]);
 
   return (
     <Drawer anchor="right" open={open} onClose={onClose}>
