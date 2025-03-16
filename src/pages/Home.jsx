@@ -23,12 +23,11 @@ const StyledCarousel = styled(Carousel)({
   },
 });
 
-function Home({ products, addToCart, error, loading }) {
+function Home({ products, cart = [], addToCart, updateCart, error, loading }) {
   const featuredProducts = products.slice(0, 3); // Display the first 3 products as featured
-  const [animatedCards, setAnimatedCards] = React.useState([]); // Track animated card indices
+  const [animatedCards, setAnimatedCards] = React.useState([]);
 
   React.useEffect(() => {
-    // Add animation classes incrementally for visible product cards
     const timer = setTimeout(() => {
       setAnimatedCards(featuredProducts.map((_, index) => index));
     }, 100);
@@ -123,7 +122,7 @@ function Home({ products, addToCart, error, loading }) {
           <Grid container spacing={4}>
             {featuredProducts.map((product, index) => (
               <Grid item key={product._id} xs={12} sm={6} md={4} className={animatedCards.includes(index) ? 'product-card-animated' : ''}>
-                <ProductCard product={product} addToCart={addToCart} />
+                <ProductCard product={product} cart={cart} addToCart={addToCart} updateCart={updateCart} />
               </Grid>
             ))}
           </Grid>

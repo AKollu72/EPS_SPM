@@ -6,18 +6,43 @@ import CardMedia from '@mui/material/CardMedia';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { useNavigate } from 'react-router-dom';
+import { Box, IconButton } from '@mui/material';
+import RemoveIcon from '@mui/icons-material/Remove';
+import AddIcon from '@mui/icons-material/Add';
 
-export default function ProductCard({ product, addToCart }) {
+export default function ProductCard({ product, cart = [], addToCart, updateCart }) {
   const navigate = useNavigate();
+
+  // Ensure cart is always an array to prevent "undefined" errors
+  const cartItem = cart.find(item => item._id === product._id);
+  const quantity = cartItem ? cartItem.quantity : 0;
 
   const handleViewDetails = () => {
     navigate(`/product/${product._id}`);
   };
 
   const handleCardClick = event => {
-    // Prevent navigation if the "Add to Cart" button is clicked
     if (event.target.tagName !== 'BUTTON') {
       handleViewDetails();
+    }
+  };
+
+  const handleAddToCart = event => {
+    event.stopPropagation();
+    addToCart(product);
+  };
+
+  const handleIncrease = event => {
+    event.stopPropagation();
+    updateCart(product._id, quantity + 1);
+  };
+
+  const handleDecrease = event => {
+    event.stopPropagation();
+    if (quantity > 1) {
+      updateCart(product._id, quantity - 1);
+    } else {
+      updateCart(product._id, 0); // Remove item if quantity reaches 0
     }
   };
 
@@ -53,22 +78,25 @@ export default function ProductCard({ product, addToCart }) {
       </CardContent>
 
       <CardActions disableSpacing sx={{ justifyContent: 'space-between' }}>
-        <Button
-          size="small"
-          onClick={event => {
-            event.stopPropagation();
-            addToCart(product);
-          }}
-        >
-          Add to Cart
-        </Button>
-        <Button
-          size="small"
-          onClick={event => {
-            event.stopPropagation();
-            handleViewDetails();
-          }}
-        >
+        {quantity > 0 ? (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <IconButton onClick={handleDecrease} color="primary">
+              <RemoveIcon />
+            </IconButton>
+            <Typography>{quantity}</Typography>
+            <IconButton onClick={handleIncrease} color="primary">
+              <AddIcon />
+            </IconButton>
+          </Box>
+        ) : (
+          <Button size="small" onClick={handleAddToCart}>
+            Add to Cart
+          </Button>
+        )}
+        <Button size="small" onClick={event => {
+          event.stopPropagation();
+          handleViewDetails();
+        }}>
           View Details
         </Button>
       </CardActions>
