@@ -1,27 +1,53 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, useNavigate } from 'react-router-dom';
 import OrderSuccess from '../pages/OrderSuccess';
 
+// Mock useNavigate from react-router-dom
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useNavigate: jest.fn(),
+}));
+
 describe('OrderSuccess Component', () => {
-  test('renders success icon', () => {
-    render(<OrderSuccess />);
+  test('renders success message', () => {
+    render(
+      <MemoryRouter>
+        <OrderSuccess clearCart={jest.fn()} />
+      </MemoryRouter>
+    );
 
-    // Check for the success icon by its role
-    const successIcon = screen.getByTestId('CheckCircleOutlineIcon');
-    expect(successIcon).toBeInTheDocument();
+    expect(screen.getByText(/🎉 Order Placed Successfully!/i)).toBeInTheDocument();
+    expect(screen.getByText(/Thank you for shopping with us./i)).toBeInTheDocument();
   });
 
-  test('displays order success message', () => {
-    render(<OrderSuccess />);
+  test('calls clearCart on mount', () => {
+    const clearCartMock = jest.fn();
 
-    // Check for the success message
-    expect(screen.getByText(/Order Successful!/i)).toBeInTheDocument();
+    render(
+      <MemoryRouter>
+        <OrderSuccess clearCart={clearCartMock} />
+      </MemoryRouter>
+    );
+
+    expect(clearCartMock).toHaveBeenCalledTimes(1);
   });
 
-  test('displays additional information message', () => {
-    render(<OrderSuccess />);
+  test('navigates to /shop when "Continue Shopping" button is clicked', async () => {
+    const navigateMock = jest.fn();
+    useNavigate.mockReturnValue(navigateMock);
+    const user = userEvent.setup();
 
-    // Check for the additional information text
-    expect(screen.getByText(/Thank you for your purchase. Your order is being processed./i)).toBeInTheDocument();
+    render(
+      <MemoryRouter>
+        <OrderSuccess clearCart={jest.fn()} />
+      </MemoryRouter>
+    );
+
+    const button = screen.getByRole('button', { name: /Continue Shopping/i });
+    await user.click(button);
+
+    expect(navigateMock).toHaveBeenCalledWith('/shop');
   });
 });

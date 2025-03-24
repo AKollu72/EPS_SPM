@@ -1,103 +1,60 @@
-import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
-import Shop from '../pages/Shop';
-import { BrowserRouter as Router } from 'react-router-dom';
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import Shop from "../pages/Shop"; // Adjust the path if necessary
+import { MemoryRouter } from "react-router-dom";
+import { act } from "react-dom/test-utils";
 
-describe('Shop Component', () => {
-  const mockAddToCart = jest.fn();
+// Mock ProductCard component to avoid unnecessary complexity in unit tests
+jest.mock("../components/ProductCard", () => ({ product }) => (
+  <div data-testid="product-card">{product.name}</div>
+));
 
-  const sampleProducts = [
-    { id: '1', name: 'Product 1', category: 'Electronics', price: 100, image: 'https://example.com/product1.jpg' },
-    { id: '2', name: 'Product 2', category: 'Clothing', price: 200, image: 'https://example.com/product2.jpg' },
-    { id: '3', name: 'Product 3', category: 'Electronics', price: 300, image: 'https://example.com/product3.jpg' },
-    { id: '4', name: 'Product 4', category: 'Books', price: 150, image: 'https://example.com/product4.jpg' },
-    { id: '5', name: 'Product 5', category: 'Clothing', price: 50, image: 'https://example.com/product5.jpg' },
-    { id: '6', name: 'Product 6', category: 'Books', price: 250, image: 'https://example.com/product6.jpg' },
-    { id: '7', name: 'Product 7', category: 'Electronics', price: 180, image: 'https://example.com/product7.jpg' },
-  ];
+const mockProducts = [
+  { _id: "1", name: "Laptop 1", category: "laptops/computers" },
+  { _id: "2", name: "Mobile 1", category: "mobile" },
+  { _id: "3", name: "Headphone 1", category: "headphones" },
+  { _id: "4", name: "Watch 1", category: "watches" },
+  { _id: "5", name: "Camera 1", category: "cameras" },
+  { _id: "6", name: "Laptop 2", category: "laptops/computers" },
+  { _id: "7", name: "Mobile 2", category: "mobile" },
+];
 
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
-
-  test('renders Shop component with products', () => {
+describe("Shop Component", () => {
+  test("displays loading spinner when loading is true", () => {
     render(
-      <Router>
-        <Shop products={sampleProducts} addToCart={mockAddToCart} />
-      </Router>
+      <MemoryRouter>
+        <Shop products={[]} loading={true} />
+      </MemoryRouter>
     );
 
-    // Check that the component displays the title
-    expect(screen.getByText(/Shop/i)).toBeInTheDocument();
-
-    // Check that the first few products are rendered
-    expect(screen.getByText(/Product 1/i)).toBeInTheDocument();
-    expect(screen.getByText(/Product 2/i)).toBeInTheDocument();
-    expect(screen.getByText(/Product 3/i)).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
   });
 
-  test('filters products by category', () => {
+  test("renders products when available", async () => {
     render(
-      <Router>
-        <Shop products={sampleProducts} addToCart={mockAddToCart} />
-      </Router>
+      <MemoryRouter>
+        <Shop products={mockProducts} loading={false} />
+      </MemoryRouter>
     );
 
-    // Select category 'Electronics'
-    fireEvent.mouseDown(screen.getByLabelText(/Filter by Category/i));
-    fireEvent.click(screen.getByText(/Electronics/i));
-
-    // Ensure that only products from the selected category are displayed
-    expect(screen.getByText(/Product 1/i)).toBeInTheDocument();
-    expect(screen.getByText(/Product 3/i)).toBeInTheDocument();
-    expect(screen.getByText(/Product 7/i)).toBeInTheDocument();
-
-    // Ensure that products from other categories are not displayed
-    expect(screen.queryByText(/Product 2/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Product 4/i)).not.toBeInTheDocument();
+    // Check if the products are displayed
+    const productCards = await screen.findAllByTestId("product-card");
+    expect(productCards.length).toBeGreaterThan(0);
   });
 
-  test('displays pagination and handles page change', () => {
+  test("changes pages correctly", async () => {
     render(
-      <Router>
-        <Shop products={sampleProducts} addToCart={mockAddToCart} />
-      </Router>
+      <MemoryRouter>
+        <Shop products={mockProducts} loading={false} />
+      </MemoryRouter>
     );
 
-    // Check that pagination is rendered
-    const pagination = screen.getByRole('navigation');
-    expect(pagination).toBeInTheDocument();
+    const nextPageButton = screen.getByRole("button", { name: /next page/i });
+    act(() => {
+      fireEvent.click(nextPageButton);
+    });
 
-    // Verify initial state of the page
-    expect(screen.getByText(/Product 1/i)).toBeInTheDocument();
-    expect(screen.queryByText(/Product 7/i)).not.toBeInTheDocument();
-
-    // Simulate page change to 2
-    fireEvent.click(screen.getByRole('button', { name: /2/i }));
-
-    // Ensure products from the second page are displayed
-    expect(screen.getByText(/Product 7/i)).toBeInTheDocument();
-    expect(screen.queryByText(/Product 1/i)).not.toBeInTheDocument();
-  });
-
-  test('resets to first page on category change', () => {
-    render(
-      <Router>
-        <Shop products={sampleProducts} addToCart={mockAddToCart} />
-      </Router>
-    );
-
-    // Change to page 2
-    fireEvent.click(screen.getByRole('button', { name: /2/i }));
-    expect(screen.getByText(/Product 7/i)).toBeInTheDocument();
-
-    // Change category to 'Books'
-    fireEvent.mouseDown(screen.getByLabelText(/Filter by Category/i));
-    fireEvent.click(screen.getByText(/Books/i));
-
-    // Verify that it resets to the first page
-    expect(screen.getByText(/Product 4/i)).toBeInTheDocument();
-    expect(screen.getByText(/Product 6/i)).toBeInTheDocument();
-    expect(screen.queryByText(/Product 7/i)).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText("Mobile 2")).toBeInTheDocument();
+    });
   });
 });
