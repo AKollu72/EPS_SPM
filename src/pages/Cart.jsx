@@ -18,7 +18,8 @@ function Cart({ cart, setCart }) {
   };
 
   const handleCheckout = () => {
-    navigate('/checkout');
+    // Pass the clearCart function to the Checkout component via state
+    navigate('/checkout', { state: { clearCart: () => setCart([]) } });
   };
 
   return (
