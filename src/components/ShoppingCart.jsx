@@ -15,6 +15,7 @@ function ShoppingCart({ cart, setCart }) {
   };
 
   const handleCheckout = () => {
+    setCart([]); // Ensure cart is cleared
     navigate('/checkout');
   };
 
