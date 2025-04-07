@@ -2,6 +2,7 @@ import * as React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Container, CssBaseline } from '@mui/material';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
+
 import NavigationBar from './components/NavigationBar';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
@@ -35,6 +36,7 @@ function App() {
   const [cart, setCart] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(null);
+  const [searchTerm, setSearchTerm] = React.useState(""); // ✅ Global search term
 
   React.useEffect(() => {
     const fetchProducts = async () => {
@@ -56,12 +58,11 @@ function App() {
     fetchProducts();
   }, []);
 
-  // ✅ Add Product to Cart or Increase Quantity
-  const addToCart = product => {
-    setCart(prevCart => {
-      const existingItem = prevCart.find(item => item._id === product._id);
+  const addToCart = (product) => {
+    setCart((prevCart) => {
+      const existingItem = prevCart.find((item) => item._id === product._id);
       if (existingItem) {
-        return prevCart.map(item =>
+        return prevCart.map((item) =>
           item._id === product._id ? { ...item, quantity: item.quantity + 1 } : item
         );
       } else {
@@ -70,51 +71,101 @@ function App() {
     });
   };
 
-  // ✅ Update Cart Quantity or Remove Product
   const updateCart = (productId, newQuantity) => {
-    setCart(prevCart =>
+    setCart((prevCart) =>
       newQuantity > 0
-        ? prevCart.map(item => (item._id === productId ? { ...item, quantity: newQuantity } : item))
-        : prevCart.filter(item => item._id !== productId) // Remove item if quantity is 0
+        ? prevCart.map((item) =>
+            item._id === productId ? { ...item, quantity: newQuantity } : item
+          )
+        : prevCart.filter((item) => item._id !== productId)
     );
   };
 
-  // ✅ Function to Clear Cart After Placing an Order
   const clearCart = () => {
-    setCart([]); // Reset cart to empty
+    setCart([]);
   };
 
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <BrowserRouter>
-        <NavigationBar cartItemCount={cart.reduce((sum, item) => sum + item.quantity, 0)} />
+        {/* ✅ Pass searchTerm to NavBar */}
+        <NavigationBar
+          cartItemCount={cart.reduce((sum, item) => sum + item.quantity, 0)}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+        />
+
         <Container>
           <Routes>
-            <Route path="/" element={<Home products={products} cart={cart} addToCart={addToCart} updateCart={updateCart} error={error} loading={loading} />} />
+            {/* ✅ Pass searchTerm to Home */}
+            <Route
+              path="/"
+              element={
+                <Home
+                  products={products}
+                  searchTerm={searchTerm}
+                  cart={cart}
+                  addToCart={addToCart}
+                  updateCart={updateCart}
+                  error={error}
+                  loading={loading}
+                />
+              }
+            />
 
-            <Route path="/shop" element={<Shop products={products} cart={cart} addToCart={addToCart} updateCart={updateCart} loading={loading} />} />
+            {/* ✅ Pass searchTerm to Shop */}
+            <Route
+              path="/shop"
+              element={
+                <Shop
+                  products={products}
+                  searchTerm={searchTerm}
+                  cart={cart}
+                  addToCart={addToCart}
+                  updateCart={updateCart}
+                  loading={loading}
+                />
+              }
+            />
 
-            <Route path="/cart" element={<Cart cart={cart} setCart={setCart} updateCart={updateCart} />} />
+            <Route
+              path="/cart"
+              element={
+                <Cart
+                  cart={cart}
+                  setCart={setCart}
+                  updateCart={updateCart}
+                />
+              }
+            />
 
             <Route path="/checkout" element={<Checkout />} />
 
-            {/* ✅ Pass clearCart function to OrderSuccess page */}
-            <Route path="/order-success" element={<OrderSuccess clearCart={clearCart} />} />
+            <Route
+              path="/order-success"
+              element={<OrderSuccess clearCart={clearCart} />}
+            />
 
-            <Route path="/product/:id" element={<ProductDetails addToCart={addToCart} updateCart={updateCart} cart={cart} />} />
+            <Route
+              path="/product/:id"
+              element={
+                <ProductDetails
+                  addToCart={addToCart}
+                  updateCart={updateCart}
+                  cart={cart}
+                />
+              }
+            />
 
             <Route path="/login" element={<Login />} />
-
             <Route path="/register" element={<Register />} />
-
             <Route path="/forgot-password" element={<ForgotPassword />} />
-
             <Route path="/reset-password" element={<ResetPassword />} />
-
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Container>
+
         <Footer />
       </BrowserRouter>
     </ThemeProvider>
