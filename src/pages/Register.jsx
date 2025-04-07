@@ -27,10 +27,10 @@ function Register() {
     }
 
     try {
-      const response = await axios.post('https://mern-stack-ecommerce-app-h5wb.onrender.com/api/auth/register', { name, email, password });
+      const response = await axios.post('http://localhost:8000/api/user/register', { name, email, password }); // Change to correct API URL if necessary
       const token = response.data.token;
       localStorage.setItem('MERNEcommerceToken', token);
-      if (response.status === 200) { // Ensure registration is successful
+      if (response.status === 200) {
         navigate('/login'); // Redirect user to login page
       }
     } catch (err) {

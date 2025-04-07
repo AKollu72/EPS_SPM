@@ -16,11 +16,32 @@ function Login() {
     setError(null);
 
     try {
-      const response = await axios.post('https://mern-stack-ecommerce-app-h5wb.onrender.com/api/auth/login', { email, password });
-      const token = response.data.token;
-      localStorage.setItem('MERNEcommerceToken', token);
-      window.location.href = '/';
-    } catch (err) {
+      console.log("Sending login request..."); // Log to see if the request is triggered
+
+    // Send login request to backend
+    const response = await axios.post('http://localhost:8000/api/user/login', { email, password });
+
+    // Log the entire response object to see if it's correct
+    console.log("Response received:", response);  // Add this to log the response object
+
+    const token = response.data.token;
+    console.log("Token received:", token); // Log the token to verify it's correct
+
+    // Check if the token is valid
+    if (token) {
+      localStorage.setItem('MERNEcommerceToken', token); // Save the token in localStorage
+      console.log('Token saved to localStorage:', token); // Log token to ensure it's saved
+    } else {
+      setError('No token received'); // If no token, show error
+      return;
+    }
+
+    // Delay redirection to allow the token to be saved and avoid losing logs
+    setTimeout(() => {
+      window.location.href = '/'; // Redirect to homepage after login
+    }, 500); // Delay of 500ms to ensure everything is set up
+    } 
+    catch (err) {
       if (err.response?.data?.errors) {
         // Format the error messages for display
         const errorMessages = err.response.data.errors.map(error => error.msg).join(', ');

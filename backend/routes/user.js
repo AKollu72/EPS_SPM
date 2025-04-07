@@ -1,4 +1,3 @@
-// routes/user.js
 const express = require('express');
 const router = express.Router();
 const User = require('../models/user');
@@ -54,6 +53,67 @@ router.post('/register', async (req, res) => {
 
     await user.save();
     res.status(200).json({ msg: 'User registered successfully' });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
+  }
+});
+
+/**
+ * @swagger
+ * /api/users/login:
+ *   post:
+ *     summary: Login user and return JWT token
+ *     tags: [Users]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: JWT token returned for authentication
+ *       400:
+ *         description: Invalid credentials
+ *       500:
+ *         description: Server error
+ */
+router.post('/login', async (req, res) => {
+  const { email, password } = req.body;
+
+  try {
+    // Step 1: Check if the user exists
+    let user = await User.findOne({ email });
+    if (!user) {
+      return res.status(400).json({ msg: 'Invalid credentials' });
+    }
+
+    // Step 2: Compare the provided password with the hashed password
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      return res.status(400).json({ msg: 'Invalid credentials' });
+    }
+
+    // Step 3: Generate JWT token
+    const payload = {
+      user: {
+        id: user.id,
+        name: user.name,  // Include name
+        email: user.email, // Include email
+      },
+    };
+
+    // Generate the JWT token with an expiration time (48 hours)
+    jwt.sign(payload, process.env.JWT_SECRET || 'your-secret-key', { expiresIn: '48h' }, (err, token) => {
+      if (err) throw err;
+      res.json({ token });
+    });
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server error');
