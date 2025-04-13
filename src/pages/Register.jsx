@@ -27,7 +27,7 @@ function Register() {
     }
 
     try {
-      const response = await axios.post('http://localhost:8000/api/user/register', { name, email, password }); // Change to correct API URL if necessary
+      const response = await axios.post(`${process.env.REACT_APP_API_URL}/api/user/register`, { name, email, password });
       const token = response.data.token;
       localStorage.setItem('MERNEcommerceToken', token);
       if (response.status === 200) {

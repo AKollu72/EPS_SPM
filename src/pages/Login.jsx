@@ -19,7 +19,8 @@ function Login() {
       console.log("Sending login request..."); // Log to see if the request is triggered
 
     // Send login request to backend
-    const response = await axios.post('http://localhost:8000/api/user/login', { email, password });
+    const response = await axios.post(`${process.env.REACT_APP_API_URL}/api/user/login`, { email, password });
+
 
     // Log the entire response object to see if it's correct
     console.log("Response received:", response);  // Add this to log the response object
