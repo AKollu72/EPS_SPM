@@ -2,7 +2,7 @@
 import * as React from 'react';
 import {
   AppBar, Toolbar, Typography, Button, IconButton, Menu, MenuItem,
-  Badge, InputBase, useMediaQuery, CircularProgress, Drawer
+  Badge, InputBase, useMediaQuery, CircularProgress
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import SearchIcon from '@mui/icons-material/Search';
@@ -13,7 +13,7 @@ import ProfileDrawer from './ProfileDrawer';
 
 function NavigationBar({ cartItemCount, searchTerm, setSearchTerm }) {
   const [anchorEl, setAnchorEl] = React.useState(null);
-  const [loading, setLoading] = React.useState(false);
+  const [loading] = React.useState(false);
   const [isLoggedIn, setIsLoggedIn] = React.useState(false);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const navigate = useNavigate();
