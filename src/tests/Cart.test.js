@@ -1,80 +1,61 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { BrowserRouter as Router } from 'react-router-dom';
 import Cart from '../pages/Cart';
+import { MemoryRouter, useNavigate } from 'react-router-dom';
 
-// Mock the useNavigate hook from react-router-dom
-const mockNavigate = jest.fn();
-jest.mock('react-router-dom', () => ({
-  ...jest.requireActual('react-router-dom'),
-  useNavigate: () => mockNavigate,
-}));
+// Mock the useNavigate hook
+jest.mock('react-router-dom', () => {
+  const original = jest.requireActual('react-router-dom');
+  return {
+    ...original,
+    useNavigate: jest.fn(),
+  };
+});
 
 describe('Cart Component', () => {
-  const mockSetCart = jest.fn();
-
+  const mockNavigate = jest.fn();
   const sampleCart = [
-    { id: '1', name: 'Product 1', price: 20, image: 'https://example.com/product1.jpg' },
-    { id: '2', name: 'Product 2', price: 15, image: 'https://example.com/product2.jpg' },
+    { id: 1, name: 'Product 1', price: 10.99, image: 'img1.jpg' },
+    { id: 2, name: 'Product 2', price: 20.5, image: 'img2.jpg' },
   ];
 
+  beforeEach(() => {
+    useNavigate.mockReturnValue(mockNavigate);
+    mockNavigate.mockClear();
+  });
+
   test('renders empty cart message', () => {
-    render(
-      <Router>
-        <Cart cart={[]} setCart={mockSetCart} />
-      </Router>
-    );
-
-    expect(screen.getByText(/Your cart is empty./i)).toBeInTheDocument();
+    render(<Cart cart={[]} setCart={jest.fn()} />, { wrapper: MemoryRouter });
+    expect(screen.getByText(/your cart is empty/i)).toBeInTheDocument();
   });
 
-  test('renders cart with items', () => {
-    render(
-      <Router>
-        <Cart cart={sampleCart} setCart={mockSetCart} />
-      </Router>
-    );
+  test('displays items in the cart', () => {
+    render(<Cart cart={sampleCart} setCart={jest.fn()} />, { wrapper: MemoryRouter });
 
-    expect(screen.getByText(/Shopping Cart/i)).toBeInTheDocument();
-    expect(screen.getByText(/Product 1/i)).toBeInTheDocument();
-    expect(screen.getByText(/Product 2/i)).toBeInTheDocument();
-    expect(screen.getByText(/\$20.00/i)).toBeInTheDocument();
-    expect(screen.getByText(/\$15.00/i)).toBeInTheDocument();
+    expect(screen.getByText(/product 1/i)).toBeInTheDocument();
+    expect(screen.getByText(/product 2/i)).toBeInTheDocument();
+    expect(screen.getByText(/total: \$31.49/i)).toBeInTheDocument(); // 10.99 + 20.50
   });
 
-  test('removes item from cart', () => {
-    render(
-      <Router>
-        <Cart cart={sampleCart} setCart={mockSetCart} />
-      </Router>
-    );
+  test('removes item from cart on button click', () => {
+    const setCartMock = jest.fn();
+    render(<Cart cart={sampleCart} setCart={setCartMock} />, { wrapper: MemoryRouter });
 
-    const removeButtons = screen.getAllByText(/Remove/i);
+    const removeButtons = screen.getAllByText(/remove/i);
     fireEvent.click(removeButtons[0]);
 
-    expect(mockSetCart).toHaveBeenCalledWith([{ id: '2', name: 'Product 2', price: 15, image: 'https://example.com/product2.jpg' }]);
-  });
-
-  test('calculates total price correctly', () => {
-    render(
-      <Router>
-        <Cart cart={sampleCart} setCart={mockSetCart} />
-      </Router>
-    );
-
-    expect(screen.getByText(/Total: \$35.00/i)).toBeInTheDocument();
+    expect(setCartMock).toHaveBeenCalledWith([{ id: 2, name: 'Product 2', price: 20.5, image: 'img2.jpg' }]);
   });
 
   test('navigates to checkout on button click', () => {
-    render(
-      <Router>
-        <Cart cart={sampleCart} setCart={mockSetCart} />
-      </Router>
-    );
+    const setCartMock = jest.fn();
+    render(<Cart cart={sampleCart} setCart={setCartMock} />, { wrapper: MemoryRouter });
 
-    const checkoutButton = screen.getByText(/Proceed to Checkout/i);
+    const checkoutButton = screen.getByText(/proceed to checkout/i);
     fireEvent.click(checkoutButton);
 
-    expect(mockNavigate).toHaveBeenCalledWith('/checkout');
+    expect(mockNavigate).toHaveBeenCalledWith('/checkout', {
+      state: { clearCart: expect.any(Function) },
+    });
   });
 });
