@@ -1,118 +1,91 @@
-import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
-import ProductCard from "../components/ProductCard";
-import { BrowserRouter as Router } from "react-router-dom";
-import '@testing-library/jest-dom/extend-expect';
+import React from 'react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import ProfileDrawer from '../components/ProfileDrawer';
+import '@testing-library/jest-dom';
+import { jwtDecode } from 'jwt-decode';
 
-// Mock the addToCart function
-const mockAddToCart = jest.fn();
+// Mock jwt-decode
+jest.mock('jwt-decode', () => ({
+  jwtDecode: jest.fn(),
+}));
 
-// Sample product data
-const mockProduct = {
-  _id: "12345",
-  name: "Test Product",
-  description: "This is a test product",
-  price: 19.99,
-  image: "https://via.placeholder.com/150",
-};
-
-describe("ProductCard", () => {
-  afterEach(() => {
+describe('ProfileDrawer Component', () => {
+  beforeEach(() => {
     jest.clearAllMocks();
+    // Reset localStorage
+    localStorage.clear();
   });
 
-  it("renders product details correctly", () => {
-    render(
-      <Router>
-        <ProductCard product={mockProduct} addToCart={mockAddToCart} />
-      </Router>
-    );
-
-    // Check if the product name is rendered
-    expect(screen.getByText(mockProduct.name)).toBeInTheDocument();
-
-    // Check if the product description is rendered
-    expect(screen.getByText(mockProduct.description)).toBeInTheDocument();
-
-    // Check if the price is rendered
-    expect(screen.getByText(`$${mockProduct.price.toFixed(2)}`)).toBeInTheDocument();
-
-    // Check if the image is rendered correctly
-    const image = screen.getByAltText(mockProduct.name);
-    expect(image).toHaveAttribute('src', mockProduct.image);
-    expect(image).toHaveAttribute('loading', 'eager');
+  it('does not render when drawer is closed', () => {
+    render(<ProfileDrawer open={false} onClose={jest.fn()} />);
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
   });
 
-  it("calls addToCart when 'Add to Cart' button is clicked", () => {
-    render(
-      <Router>
-        <ProductCard product={mockProduct} addToCart={mockAddToCart} />
-      </Router>
-    );
+  it('shows loading state when drawer opens and token is being processed', () => {
+    localStorage.setItem('MERNEcommerceToken', 'valid-token');
+    jwtDecode.mockReturnValue({ user: { name: 'John Doe', email: 'john@example.com' } });
 
-    // Find the 'Add to Cart' button and click it
-    const addToCartButton = screen.getByText("Add to Cart");
-    fireEvent.click(addToCartButton);
-
-    // Ensure addToCart is called with the correct product
-    expect(mockAddToCart).toHaveBeenCalledWith(mockProduct);
-    expect(mockAddToCart).toHaveBeenCalledTimes(1);  // Check if it was called exactly once
+    render(<ProfileDrawer open={true} onClose={jest.fn()} />);
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
   });
 
-  it("navigates to the product details page when the card is clicked", () => {
-    // Mock the useNavigate hook from 'react-router-dom'
-    const navigateMock = jest.fn();
-    jest.spyOn(require('react-router-dom'), 'useNavigate').mockReturnValue(navigateMock);
-
-    render(
-      <Router>
-        <ProductCard product={mockProduct} addToCart={mockAddToCart} />
-      </Router>
-    );
-
-    // Simulate a click on the card (not on a button)
-    const cardElement = screen.getByRole("button");  // The entire Card is clickable
-    fireEvent.click(cardElement);
-
-    // Ensure the navigate function was called with the correct path
-    expect(navigateMock).toHaveBeenCalledWith(`/product/${mockProduct._id}`);
+  it('shows error state when no token is present', async () => {
+    render(<ProfileDrawer open={true} onClose={jest.fn()} />);
+    await waitFor(() => {
+      expect(screen.getByText('User is not logged in')).toBeInTheDocument();
+    });
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
-  it("does not navigate when 'Add to Cart' button is clicked", () => {
-    // Mock the useNavigate hook from 'react-router-dom'
-    const navigateMock = jest.fn();
-    jest.spyOn(require('react-router-dom'), 'useNavigate').mockReturnValue(navigateMock);
+  it('shows error state when token is invalid', async () => {
+    localStorage.setItem('MERNEcommerceToken', 'invalid-token');
+    jwtDecode.mockImplementation(() => {
+      throw new Error('Invalid token');
+    });
 
-    render(
-      <Router>
-        <ProductCard product={mockProduct} addToCart={mockAddToCart} />
-      </Router>
-    );
-
-    // Find and click the 'Add to Cart' button
-    const addToCartButton = screen.getByText("Add to Cart");
-    fireEvent.click(addToCartButton);
-
-    // Ensure the navigate function was not called
-    expect(navigateMock).not.toHaveBeenCalled();
+    render(<ProfileDrawer open={true} onClose={jest.fn()} />);
+    await waitFor(() => {
+      expect(screen.getByText('Invalid token')).toBeInTheDocument();
+    });
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
-  it("calls handleViewDetails when the 'View Details' button is clicked", () => {
-    // Mock the useNavigate hook from 'react-router-dom'
-    const navigateMock = jest.fn();
-    jest.spyOn(require('react-router-dom'), 'useNavigate').mockReturnValue(navigateMock);
+  it('displays profile data when token is valid', async () => {
+    localStorage.setItem('MERNEcommerceToken', 'valid-token');
+    jwtDecode.mockReturnValue({
+      user: { name: 'John Doe', email: 'john@example.com', image: 'https://example.com/avatar.jpg' },
+    });
 
-    render(
-      <Router>
-        <ProductCard product={mockProduct} addToCart={mockAddToCart} />
-      </Router>
-    );
+    render(<ProfileDrawer open={true} onClose={jest.fn()} />);
+    await waitFor(() => {
+      expect(screen.getByText('John Doe')).toBeInTheDocument();
+      expect(screen.getByText('john@example.com')).toBeInTheDocument();
+      const avatar = screen.getByRole('img');
+      expect(avatar).toHaveAttribute('src', 'https://example.com/avatar.jpg');
+    });
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  });
 
-    // Find and click the 'View Details' button
-    const viewDetailsButton = screen.getByText("View Details");
-    fireEvent.click(viewDetailsButton);
+  it('falls back to default values when profile data is missing', async () => {
+    localStorage.setItem('MERNEcommerceToken', 'valid-token');
+    jwtDecode.mockReturnValue({ user: {} });
 
-    // Ensure navigate was called with the correct product ID
-    expect(navigateMock).toHaveBeenCalledWith(`/product/${mockProduct._id}`);
+    render(<ProfileDrawer open={true} onClose={jest.fn()} />);
+    await waitFor(() => {
+      expect(screen.getByText('No Name')).toBeInTheDocument();
+      expect(screen.getByText('No Email')).toBeInTheDocument();
+      const avatar = screen.getByRole('img');
+      expect(avatar).toHaveAttribute('src', '');
+    });
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+
+  it('calls onClose when close button is clicked', async () => {
+    const mockOnClose = jest.fn();
+    render(<ProfileDrawer open={true} onClose={mockOnClose} />);
+    const closeButton = screen.getByLabelText(/close/i);
+    await userEvent.click(closeButton);
+    expect(mockOnClose).toHaveBeenCalledTimes(1);
   });
 });
