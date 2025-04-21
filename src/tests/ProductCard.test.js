@@ -1,118 +1,103 @@
-import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
-import ProductCard from "../components/ProductCard";
-import { BrowserRouter as Router } from "react-router-dom";
-import '@testing-library/jest-dom/extend-expect';
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import ProductCard from '../components/ProductCard';
+import { BrowserRouter as Router } from 'react-router-dom';
+import '@testing-library/jest-dom';
 
-// Mock the addToCart function
+// Mock react-router-dom
+const mockNavigate = jest.fn();
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useNavigate: () => mockNavigate,
+}));
+
+// Mock the addToCart and updateCart functions
 const mockAddToCart = jest.fn();
+const mockUpdateCart = jest.fn();
 
 // Sample product data
 const mockProduct = {
-  _id: "12345",
-  name: "Test Product",
-  description: "This is a test product",
+  _id: '12345',
+  name: 'Test Product',
+  description: 'This is a test product',
   price: 19.99,
-  image: "https://via.placeholder.com/150",
+  image: 'https://via.placeholder.com/150',
 };
 
-describe("ProductCard", () => {
-  afterEach(() => {
+describe('ProductCard', () => {
+  beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it("renders product details correctly", () => {
+  it('renders product details correctly', () => {
     render(
       <Router>
-        <ProductCard product={mockProduct} addToCart={mockAddToCart} />
+        <ProductCard product={mockProduct} addToCart={mockAddToCart} updateCart={mockUpdateCart} />
       </Router>
     );
 
-    // Check if the product name is rendered
     expect(screen.getByText(mockProduct.name)).toBeInTheDocument();
-
-    // Check if the product description is rendered
     expect(screen.getByText(mockProduct.description)).toBeInTheDocument();
-
-    // Check if the price is rendered
     expect(screen.getByText(`$${mockProduct.price.toFixed(2)}`)).toBeInTheDocument();
-
-    // Check if the image is rendered correctly
     const image = screen.getByAltText(mockProduct.name);
     expect(image).toHaveAttribute('src', mockProduct.image);
     expect(image).toHaveAttribute('loading', 'eager');
   });
 
-  it("calls addToCart when 'Add to Cart' button is clicked", () => {
+  it('calls addToCart when "Add to Cart" button is clicked', async () => {
     render(
       <Router>
-        <ProductCard product={mockProduct} addToCart={mockAddToCart} />
+        <ProductCard product={mockProduct} addToCart={mockAddToCart} updateCart={mockUpdateCart} />
       </Router>
     );
 
-    // Find the 'Add to Cart' button and click it
-    const addToCartButton = screen.getByText("Add to Cart");
-    fireEvent.click(addToCartButton);
+    const addToCartButton = screen.getByText('Add to Cart');
+    await userEvent.click(addToCartButton);
 
-    // Ensure addToCart is called with the correct product
     expect(mockAddToCart).toHaveBeenCalledWith(mockProduct);
-    expect(mockAddToCart).toHaveBeenCalledTimes(1);  // Check if it was called exactly once
+    expect(mockAddToCart).toHaveBeenCalledTimes(1);
   });
 
-  it("navigates to the product details page when the card is clicked", () => {
-    // Mock the useNavigate hook from 'react-router-dom'
-    const navigateMock = jest.fn();
-    jest.spyOn(require('react-router-dom'), 'useNavigate').mockReturnValue(navigateMock);
-
+  it('navigates to the product details page when the card is clicked', async () => {
     render(
       <Router>
-        <ProductCard product={mockProduct} addToCart={mockAddToCart} />
+        <ProductCard product={mockProduct} addToCart={mockAddToCart} updateCart={mockUpdateCart} />
       </Router>
     );
 
-    // Simulate a click on the card (not on a button)
-    const cardElement = screen.getByRole("button");  // The entire Card is clickable
-    fireEvent.click(cardElement);
+    const cardElement = screen.getByText(mockProduct.name).parentElement;
+    await userEvent.click(cardElement);
 
-    // Ensure the navigate function was called with the correct path
-    expect(navigateMock).toHaveBeenCalledWith(`/product/${mockProduct._id}`);
+    expect(mockNavigate).toHaveBeenCalledWith(`/product/${mockProduct._id}`);
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
   });
 
-  it("does not navigate when 'Add to Cart' button is clicked", () => {
-    // Mock the useNavigate hook from 'react-router-dom'
-    const navigateMock = jest.fn();
-    jest.spyOn(require('react-router-dom'), 'useNavigate').mockReturnValue(navigateMock);
-
+  it('does not navigate when "Add to Cart" button is clicked', async () => {
     render(
       <Router>
-        <ProductCard product={mockProduct} addToCart={mockAddToCart} />
+        <ProductCard product={mockProduct} addToCart={mockAddToCart} updateCart={mockUpdateCart} />
       </Router>
     );
 
-    // Find and click the 'Add to Cart' button
-    const addToCartButton = screen.getByText("Add to Cart");
-    fireEvent.click(addToCartButton);
+    const addToCartButton = screen.getByText('Add to Cart');
+    await userEvent.click(addToCartButton);
 
-    // Ensure the navigate function was not called
-    expect(navigateMock).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(mockAddToCart).toHaveBeenCalledWith(mockProduct);
   });
 
-  it("calls handleViewDetails when the 'View Details' button is clicked", () => {
-    // Mock the useNavigate hook from 'react-router-dom'
-    const navigateMock = jest.fn();
-    jest.spyOn(require('react-router-dom'), 'useNavigate').mockReturnValue(navigateMock);
-
+  it('calls handleViewDetails when the "View Details" button is clicked', async () => {
     render(
       <Router>
-        <ProductCard product={mockProduct} addToCart={mockAddToCart} />
+        <ProductCard product={mockProduct} addToCart={mockAddToCart} updateCart={mockUpdateCart} />
       </Router>
     );
 
-    // Find and click the 'View Details' button
-    const viewDetailsButton = screen.getByText("View Details");
-    fireEvent.click(viewDetailsButton);
+    const viewDetailsButton = screen.getByText('View Details');
+    await userEvent.click(viewDetailsButton);
 
-    // Ensure navigate was called with the correct product ID
-    expect(navigateMock).toHaveBeenCalledWith(`/product/${mockProduct._id}`);
+    expect(mockNavigate).toHaveBeenCalledWith(`/product/${mockProduct._id}`);
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
   });
 });
