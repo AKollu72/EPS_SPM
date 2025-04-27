@@ -5,7 +5,8 @@
   "description": "Electronic Product Store - A backend server for Fusion Electronics",
   "main": "index.js",
   "scripts": {
-    "start": "cd seed && node productSeeds.js dev && cd .. && node index.js",
+    "start": "node index.js",
+    "seed": "cd seed && node productSeeds.js dev",
     "build": "cd seed && node productSeeds.js dev && cd .. && node index.js",
     "test": "cd seed && node productSeeds.js test && cd .. && node index.js",
     "dev": "nodemon --exec 'cd seed && node productSeeds.js dev && cd .. && node index.js'",

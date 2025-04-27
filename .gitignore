@@ -23,6 +23,7 @@ yarn-error.log*
 coverage/
 
 docs/
+!/server/docs/ 
 
 # IDE/project files
 .idea/
