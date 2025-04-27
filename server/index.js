@@ -45,9 +45,9 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 module.exports = app;
 
 // Seed database on startup
-seedDB().then(() => {
+// seedDB().then(() => {
   // Start Server after seeding
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server ready on port ${PORT}.`);
   });
-});
+// });
