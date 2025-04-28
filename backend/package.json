@@ -7,9 +7,9 @@
   "scripts": {
     "start": "cd seed && node productSeeds.js dev && cd .. && node index.js",
     "build": "cd seed && node productSeeds.js dev && cd .. && node index.js",
-    "test": "cd seed && node productSeeds.js test && cd .. && node index.js",
     "dev": "nodemon --exec 'cd seed && node productSeeds.js dev && cd .. && node index.js'",
-    "jest-test": "jest --coverage"
+    "test": "jest",
+    "test:coverage": "jest --coverage"
   },
   "keywords": [
     "backend",
@@ -26,19 +26,21 @@
     "url": "git+https://github.com/hoangsonww/Fullstack-Ecommerce-Website.git"
   },
   "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "concurrently": "^9.0.1",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "express-validator": "^7.2.0",
-    "mongoose": "^8.4.3",
-    "swagger-jsdoc": "^6.2.8",
-    "swagger-ui-express": "^5.0.1",
-    "bcryptjs": "^2.4.3",
-    "concurrently": "^9.0.1",
     "http-proxy-middleware": "^3.0.0",
-    "jsonwebtoken": "^9.0.2"
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^7.6.0",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.4"
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.4",
+    "supertest": "^7.1.0"
   }
 }

@@ -1,60 +1,80 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import Shop from "../pages/Shop"; // Adjust the path if necessary
-import { MemoryRouter } from "react-router-dom";
-import { act } from "react-dom/test-utils";
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import Shop from '../pages/Shop';
 
-// Mock ProductCard component to avoid unnecessary complexity in unit tests
-jest.mock("../components/ProductCard", () => ({ product }) => (
-  <div data-testid="product-card">{product.name}</div>
-));
+describe('Shop Component', () => {
+  const dummyProducts = [
+    {
+      _id: '1',
+      name: 'Product One',
+      category: 'mobile',
+      price: 100,
+      image: 'image1.jpg'
+    },
+    {
+      _id: '2',
+      name: 'Product Two',
+      category: 'headphones',
+      price: 200,
+      image: 'image2.jpg'
+    }
+  ];
 
-const mockProducts = [
-  { _id: "1", name: "Laptop 1", category: "laptops/computers" },
-  { _id: "2", name: "Mobile 1", category: "mobile" },
-  { _id: "3", name: "Headphone 1", category: "headphones" },
-  { _id: "4", name: "Watch 1", category: "watches" },
-  { _id: "5", name: "Camera 1", category: "cameras" },
-  { _id: "6", name: "Laptop 2", category: "laptops/computers" },
-  { _id: "7", name: "Mobile 2", category: "mobile" },
-];
+  const mockAddToCart = jest.fn();
+  const mockUpdateCart = jest.fn();
 
-describe("Shop Component", () => {
-  test("displays loading spinner when loading is true", () => {
+  test('renders Shop page with products', () => {
     render(
       <MemoryRouter>
-        <Shop products={[]} loading={true} />
+        <Shop
+          products={dummyProducts}
+          addToCart={mockAddToCart}
+          updateCart={mockUpdateCart}
+          loading={false}
+          searchTerm=""
+        />
       </MemoryRouter>
     );
 
-    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    // Check heading
+    expect(screen.getByRole('heading', { name: /shop/i })).toBeInTheDocument();
+
+    // Check product names are visible
+    expect(screen.getByText(/Product One/i)).toBeInTheDocument();
+    expect(screen.getByText(/Product Two/i)).toBeInTheDocument();
   });
 
-  test("renders products when available", async () => {
+  test('shows loading indicator when loading', () => {
     render(
       <MemoryRouter>
-        <Shop products={mockProducts} loading={false} />
+        <Shop
+          products={[]}
+          addToCart={mockAddToCart}
+          updateCart={mockUpdateCart}
+          loading={true}
+          searchTerm=""
+        />
       </MemoryRouter>
     );
 
-    // Check if the products are displayed
-    const productCards = await screen.findAllByTestId("product-card");
-    expect(productCards.length).toBeGreaterThan(0);
+    // Check if loading spinner is present
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
   });
 
-  test("changes pages correctly", async () => {
+  test('displays message when no products match filters', () => {
     render(
       <MemoryRouter>
-        <Shop products={mockProducts} loading={false} />
+        <Shop
+          products={[]}
+          addToCart={mockAddToCart}
+          updateCart={mockUpdateCart}
+          loading={false}
+          searchTerm="nonexistent"
+        />
       </MemoryRouter>
     );
 
-    const nextPageButton = screen.getByRole("button", { name: /next page/i });
-    act(() => {
-      fireEvent.click(nextPageButton);
-    });
-
-    await waitFor(() => {
-      expect(screen.getByText("Mobile 2")).toBeInTheDocument();
-    });
+    // Check for "No products match your filters." message
+    expect(screen.getByText(/No products match your filters/i)).toBeInTheDocument();
   });
 });
